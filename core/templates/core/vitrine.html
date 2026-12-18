@@ -1,0 +1,51 @@
+{% extends "core/base.html" %}
+
+{% block extra_css %}
+<style>
+  .hero-section {
+    background: linear-gradient(135deg, #0b3c5d 0%, #1d70a2 100%);
+    color: #fff;
+    border-radius: 0.75rem;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="hero-section p-4 p-md-5 mb-4 shadow-sm">
+  <h1 class="display-6 fw-bold mb-3">PecheConso — Pilotez vos sorties en mer</h1>
+  <p class="lead mb-4">
+    Centralisez la consommation de carburant, glace, appâts et vivres, suivez vos captures en TND et calculez automatiquement le bénéfice net et la part équipage.
+  </p>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'fleet:excursion_create' %}" class="btn btn-light fw-semibold px-4">Ouvrir une sortie</a>
+    <a href="{% url 'fleet:excursion_list' %}" class="btn btn-outline-light px-4">Voir les sorties</a>
+  </div>
+</section>
+
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="card h-100 border-0 shadow-sm">
+      <div class="card-body">
+        <h2 class="h6 fw-bold text-primary">Consommation détaillée</h2>
+        <p class="text-muted small mb-0">Carburant, glace, appâts, vivres et droits de port avec photo de reçu optionnelle.</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card h-100 border-0 shadow-sm">
+      <div class="card-body">
+        <h2 class="h6 fw-bold text-success">Rentabilité &amp; parts</h2>
+        <p class="text-muted small mb-0">Calcul immédiat du bénéfice net, de la réserve équipage et de la part par marin.</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card h-100 border-0 shadow-sm">
+      <div class="card-body">
+        <h2 class="h6 fw-bold text-dark">Compteur moteur &amp; CSV</h2>
+        <p class="text-muted small mb-0">Clôture atomique des heures moteur et export CSV filtré prêt pour Excel.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

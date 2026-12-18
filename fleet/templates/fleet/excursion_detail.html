@@ -1,0 +1,162 @@
+{% extends "fleet/base.html" %}
+
+{% block title %}Sortie #{{ excursion.pk }} — PecheConso{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <h1 class="h3 mb-1">Sortie #{{ excursion.pk }} — {{ excursion.bateau.name }}</h1>
+    <div class="text-muted small">
+      Départ : {{ excursion.depart_at|date:"d/m/Y H:i" }}
+      {% if excursion.return_at %} · Retour : {{ excursion.return_at|date:"d/m/Y H:i" }}{% endif %}
+      {% if excursion.zone_label %} · Zone : {{ excursion.zone_label }}{% endif %}
+    </div>
+  </div>
+  <span class="badge fs-6 {% if excursion.status == 'open' %}text-bg-warning{% else %}text-bg-success{% endif %}">
+    {{ excursion.get_status_display }}
+  </span>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-lg-3">
+    <div class="card p-3 h-100">
+      <div class="text-muted small">Recettes totales</div>
+      <div class="fs-4 fw-bold">{{ total_revenue|floatformat:3 }} TND</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card p-3 h-100">
+      <div class="text-muted small">Dépenses totales</div>
+      <div class="fs-4 fw-bold text-danger">{{ total_depenses|floatformat:3 }} TND</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card p-3 h-100">
+      <div class="text-muted small">Bénéfice net</div>
+      <div class="fs-4 fw-bold {% if net_benefice >= 0 %}text-success{% else %}text-danger{% endif %}">
+        {{ net_benefice|floatformat:3 }} TND
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card p-3 h-100">
+      <div class="text-muted small">Part / marin ({{ excursion.effectif_equipage }})</div>
+      <div class="fs-4 fw-bold">{{ par_part_equipage|floatformat:3 }} TND</div>
+      <div class="text-muted small">Réserve : {{ reserve_equipage|floatformat:3 }} TND</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card mb-4">
+      <div class="card-header bg-white fw-semibold">Dépenses de marée</div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0">
+          <thead>
+            <tr>
+              <th>Catégorie</th>
+              <th>Quantité</th>
+              <th class="text-end">P.U.</th>
+              <th class="text-end">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for d in excursion.depenses.all %}
+              <tr>
+                <td>
+                  {{ d.get_category_display }}
+                  {% if d.recu_photo %}
+                    <a href="{{ d.recu_photo.url }}" target="_blank" class="ms-1 small">[Reçu]</a>
+                  {% endif %}
+                </td>
+                <td>{{ d.quantity }} {{ d.unit }}</td>
+                <td class="text-end">{{ d.unit_price|floatformat:3 }}</td>
+                <td class="text-end fw-semibold">{{ d.total_montant|floatformat:3 }} TND</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="text-center text-muted py-3">Aucune dépense enregistrée.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header bg-white fw-semibold">Ajouter une dépense</div>
+      <div class="card-body">
+        <form method="post" enctype="multipart/form-data" action="{% url 'fleet:depense_add' excursion.pk %}">
+          {% csrf_token %}
+          {% for field in depense_form %}
+            <div class="mb-2">
+              <label for="{{ field.id_for_label }}" class="form-label small mb-1">{{ field.label }}</label>
+              {{ field }}
+            </div>
+          {% endfor %}
+          <button type="submit" class="btn btn-primary mt-2">Ajouter dépense</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card mb-4">
+      <div class="card-header bg-white fw-semibold">Captures / Recettes</div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0">
+          <thead>
+            <tr>
+              <th>Espèce</th>
+              <th>Poids</th>
+              <th class="text-end">Prix / kg</th>
+              <th class="text-end">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in excursion.catches.all %}
+              <tr>
+                <td>{{ c.espece }}</td>
+                <td>{{ c.poids_kg }} kg</td>
+                <td class="text-end">{{ c.prix_per_kg|floatformat:3 }}</td>
+                <td class="text-end fw-semibold">{{ c.total_montant|floatformat:3 }} TND</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="text-center text-muted py-3">Aucune capture enregistrée.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card mb-4">
+      <div class="card-header bg-white fw-semibold">Ajouter une capture</div>
+      <div class="card-body">
+        <form method="post" action="{% url 'fleet:capture_add' excursion.pk %}">
+          {% csrf_token %}
+          {% for field in capture_form %}
+            <div class="mb-2">
+              <label for="{{ field.id_for_label }}" class="form-label small mb-1">{{ field.label }}</label>
+              {{ field }}
+            </div>
+          {% endfor %}
+          <button type="submit" class="btn btn-success mt-2">Ajouter capture</button>
+        </form>
+      </div>
+    </div>
+
+    {% if excursion.status == "open" %}
+      <div class="card border-dark">
+        <div class="card-header bg-dark text-white fw-semibold">Clôturer la sortie</div>
+        <div class="card-body">
+          <form method="post" action="{% url 'fleet:excursion_close' excursion.pk %}">
+            {% csrf_token %}
+            <label for="id_close_heures" class="form-label">Heures moteur de la sortie</label>
+            <input id="id_close_heures" type="number" step="0.01" min="0" name="heures_moteur" value="{{ excursion.heures_moteur }}" class="form-control mb-3">
+            <button type="submit" class="btn btn-dark w-100">Clôturer et mettre à jour le compteur</button>
+          </form>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
