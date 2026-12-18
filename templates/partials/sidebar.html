@@ -15,6 +15,9 @@
           <a href="{% url 'core:profile' %}" class="nav-link {% if current_ns == 'core' and current_url == 'profile' %}active{% else %}link-dark{% endif %}">Mon profil</a>
         </li>
         <li class="nav-item">
+          <a href="{% url 'fleet:bateau_list' %}" class="nav-link {% if current_ns == 'fleet' and current_url == 'bateau_list' or current_url == 'bateau_create' or current_url == 'bateau_update' %}active{% else %}link-dark{% endif %}">Mes bateaux</a>
+        </li>
+        <li class="nav-item">
           <a href="{% url 'core:audit_log_list' %}" class="nav-link {% if current_ns == 'core' and current_url == 'audit_log_list' %}active{% else %}link-dark{% endif %}">Journal d'audit</a>
         </li>
       {% endif %}
