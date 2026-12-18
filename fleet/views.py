@@ -13,6 +13,7 @@ from core.services import log_action
 from .forms import CaptureForm, DepenseMareeForm, ExcursionForm, MaintenanceLogForm
 from .models import Bateau, Capture, DepenseMaree, Excursion, MaintenanceLog
 from .services import close_excursion, get_maintenance_alerts
+from .forms import BateauForm
 
 ZERO_MONEY = Value(Decimal("0.000"), output_field=DecimalField(max_digits=12, decimal_places=3))
 
@@ -285,4 +286,62 @@ def maintenance_list(request):
         request,
         "fleet/maintenance_list.html",
         {"alerts": alerts, "logs": logs, "form": form},
+    )
+from .forms import BateauForm
+
+
+@login_required
+def bateau_list(request):
+    bateaux = Bateau.objects.filter(proprietaire=request.user).order_by("name")
+    return render(request, "fleet/bateau_list.html", {"bateaux": bateaux})
+
+
+@login_required
+def bateau_create(request):
+    if request.method == "POST":
+        form = BateauForm(request.POST)
+        if form.is_valid():
+            bateau = form.save(commit=False)
+            bateau.proprietaire = request.user
+            bateau.save()
+            log_action(
+                user=request.user,
+                action="bateau_created",
+                target_model="Bateau",
+                target_id=bateau.pk,
+                details=f"Ajout du bateau {bateau.name} ({bateau.registration_number})",
+            )
+            messages.success(request, f"Bateau « {bateau.name} » ajouté.")
+            return redirect("fleet:bateau_list")
+    else:
+        form = BateauForm()
+    return render(
+        request,
+        "fleet/bateau_form.html",
+        {"form": form, "title": "Ajouter un bateau"},
+    )
+
+
+@login_required
+def bateau_update(request, pk: int):
+    bateau = get_object_or_404(Bateau, pk=pk, proprietaire=request.user)
+    if request.method == "POST":
+        form = BateauForm(request.POST, instance=bateau)
+        if form.is_valid():
+            bateau = form.save()
+            log_action(
+                user=request.user,
+                action="bateau_updated",
+                target_model="Bateau",
+                target_id=bateau.pk,
+                details=f"Mise à jour du bateau {bateau.name} ({bateau.registration_number})",
+            )
+            messages.success(request, f"Bateau « {bateau.name} » mis à jour.")
+            return redirect("fleet:bateau_list")
+    else:
+        form = BateauForm(instance=bateau)
+    return render(
+        request,
+        "fleet/bateau_form.html",
+        {"form": form, "title": f"Modifier {bateau.name}"},
     )

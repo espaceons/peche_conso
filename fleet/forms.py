@@ -119,3 +119,20 @@ class CaptureForm(forms.ModelForm):
                 attrs={"class": "form-control", "step": "0.001", "min": "0"}
             ),
         }
+        
+        
+class BateauForm(forms.ModelForm):
+    class Meta:
+        model = Bateau
+        fields = [
+            "name",
+            "registration_number",
+            "heures_moteur_totales",
+        ]
+        widgets = {
+            "name": forms.TextInput(attrs={"class": "form-control", "placeholder": "Ex. Al Bahri"}),
+            "registration_number": forms.TextInput(attrs={"class": "form-control", "placeholder": "Ex. TN-1234-A"}),
+            "heures_moteur_totales": forms.NumberInput(
+                attrs={"class": "form-control", "step": "0.01", "min": "0"}
+            ),
+        }
