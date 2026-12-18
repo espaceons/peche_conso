@@ -36,40 +36,7 @@ def audit_log_list(request):
 
 
 
-@login_required
-def maintenance_list(request):
-    alerts = get_maintenance_alerts(request.user)
-    logs = (
-        MaintenanceLog.objects.filter(bateau__proprietaire=request.user)
-        .select_related("bateau", "excursion")
-        .order_by("-performed_at", "-pk")[:100]
-    )
 
-    if request.method == "POST":
-        form = MaintenanceLogForm(request.POST, user=request.user)
-        if form.is_valid():
-            log_entry = form.save()
-            log_action(
-                user=request.user,
-                action="maintenance_recorded",
-                target_model="MaintenanceLog",
-                target_id=log_entry.pk,
-                details=(
-                    f"Bateau {log_entry.bateau.name} — {log_entry.action} "
-                    f"(prochaine révision: {log_entry.prochaine_revision or '-'} h)"
-                ),
-            )
-            messages.success(request, "Intervention de maintenance enregistrée.")
-            return redirect("fleet:maintenance_list")
-        messages.error(request, "Vérifiez les champs de maintenance.")
-    else:
-        form = MaintenanceLogForm(user=request.user)
-
-    return render(
-        request,
-        "fleet/maintenance_list.html",
-        {"alerts": alerts, "logs": logs, "form": form},
-    )
 
 @login_required
 def profile_view(request):
