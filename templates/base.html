@@ -13,16 +13,18 @@
         position: fixed; top: 56px; bottom: 0; left: 0;
         width: var(--sidebar-width); overflow-y: auto; z-index: 1020;
       }
-      .shell-wrapper { margin-left: var(--sidebar-width); }
+      .shell-wrapper.with-sidebar { margin-left: var(--sidebar-width); }
     }
   </style>
   {% block extra_css %}{% endblock %}
 </head>
 <body class="d-flex flex-column min-vh-100">
   {% include "partials/navbar.html" %}
-  {% include "partials/sidebar.html" %}
+  {% if user.is_authenticated %}
+    {% include "partials/sidebar.html" %}
+  {% endif %}
 
-  <div class="shell-wrapper d-flex flex-column flex-grow-1">
+  <div class="shell-wrapper {% if user.is_authenticated %}with-sidebar{% endif %} d-flex flex-column flex-grow-1">
     <main class="p-4 flex-grow-1">
       {% if messages %}
         {% for message in messages %}
